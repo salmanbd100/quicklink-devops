@@ -19,6 +19,7 @@ async function cacheSet(key, value) {
 }
 
 export const app = express();
+app.set('trust proxy', 1);   // trust X-Forwarded-For from nginx/LB
 app.use(express.json());
 
 // one JSON log line + one histogram sample per request
