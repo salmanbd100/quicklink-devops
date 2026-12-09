@@ -1,0 +1,8 @@
+image:
+  repository: ghcr.io/salmanbd100/quicklink-devops/api
+  tag: "3f9c2ab"
+replicas: 3
+baseUrl: https://ql.example.com
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 256Mi }

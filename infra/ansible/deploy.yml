@@ -1,0 +1,45 @@
+- name: Prepare server and deploy QuickLink
+  hosts: app
+  become: true
+  vars:
+    app_dir: /opt/quicklink
+  tasks:
+    - name: Install Docker from Ubuntu packages
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2]
+        state: present
+        update_cache: true
+
+    - name: Make sure Docker is running and starts on boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+      ignore_errors: "{{ ansible_check_mode }}"   # in --check, Docker isn't really installed
+
+    - name: Create the app directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy compose file
+      ansible.builtin.copy:
+        src: ../../compose.yaml
+        dest: "{{ app_dir }}/compose.yaml"
+        mode: "0644"
+      notify: Restart app
+
+    - name: Write secrets to .env (value comes from Ansible Vault)
+      ansible.builtin.copy:
+        content: "DB_PASSWORD={{ vault_db_password }}\n"
+        dest: "{{ app_dir }}/.env"
+        mode: "0600"
+      notify: Restart app
+
+  handlers:
+    - name: Restart app
+      ansible.builtin.command:
+        cmd: docker compose up -d --remove-orphans
+        chdir: "{{ app_dir }}"
+      changed_when: true

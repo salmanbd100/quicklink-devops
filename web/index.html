@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>QuickLink</title>
+<style>body{font-family:system-ui;max-width:520px;margin:60px auto;padding:0 16px}
+input,button{font-size:16px;padding:10px}input{width:70%}#out{margin-top:16px}</style></head>
+<body>
+  <h1>QuickLink</h1>
+  <input id="url" placeholder="https://example.com/very/long/url">
+  <button id="go">Shorten</button>
+  <div id="out"></div>
+  <script>
+    document.getElementById('go').onclick = async () => {
+      const res = await fetch('/api/links', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url: document.getElementById('url').value }),
+      });
+      const data = await res.json();
+      document.getElementById('out').textContent = res.ok ? data.short : data.error;
+    };
+  </script>
+</body>
+</html>

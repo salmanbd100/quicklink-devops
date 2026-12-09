@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  namespace: quicklink
+data:
+  REDIS_URL: redis://redis:6379
+  BASE_URL: https://ql.example.com
+  LOG_LEVEL: info
